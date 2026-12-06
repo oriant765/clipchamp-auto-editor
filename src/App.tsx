@@ -243,7 +243,7 @@ export default function App() {
             disabled={!project} onClick={() => void chooseVideo()}>
             <span className="upload-icon">＋</span>
             <strong>{hasVideo ? "Заменить исходное видео" : "Добавить исходное видео"}</strong>
-            <small>{videoFile?.name ?? nativeVideoName ?? "MP4, MOV, MKV и другие форматы"}</small>
+            <small>{videoFile?.name || nativeVideoName || "MP4, MOV, MKV и другие форматы"}</small>
           </button>
 
           {error && <div className="error-box">{error}</div>}
@@ -309,7 +309,7 @@ export default function App() {
               {selectedItem ? formatTime(selectedItem.startTime) : "00:00"}
               <span> / {formatTime(project?.duration ?? 0)}</span>
             </span>
-            <span className="transport-hint">{videoFile?.name ?? nativeVideoName ?? "Исходное видео не выбрано"}</span>
+            <span className="transport-hint">{videoFile?.name || nativeVideoName || "Исходное видео не выбрано"}</span>
           </div>
 
           <section className="timeline-panel">
@@ -376,7 +376,7 @@ export default function App() {
                 {isExporting && exportProgress
                   ? exportProgress.status + " · " + exportProgress.progress + "%"
                   : project && hasVideo
-                    ? "Файлы готовы к локальному экспорту"
+                    ? (isDesktop ? "Файлы готовы к локальному экспорту" : "Файлы выбраны; экспортируй в Windows-приложении")
                     : isDesktop
                       ? "Ожидание файлов"
                       : "Экспорт больших файлов доступен в Windows-приложении"}
