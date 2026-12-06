@@ -74,6 +74,16 @@ fn read_project(path: &str) -> Result<Value, String> {
 }
 
 fn extract_clips(project: &Value) -> Result<(Vec<Clip>, f64, bool, (u32, u32), f64), String> {
+    for key in ["entities", "groups"] {
+        let has_entries = project.get(key)
+            .and_then(Value::as_object)
+            .map(|entries| !entries.is_empty())
+            .unwrap_or(false);
+        if has_entries {
+            return Err("В проекте найдены дополнительные объекты или группы Clipchamp. Их эффекты пока не поддерживаются экспортёром.".into());
+        }
+    }
+
     let assets = project.pointer("/assets/byId")
         .and_then(Value::as_object)
         .ok_or_else(|| "В проекте не найдены исходные медиафайлы.".to_string())?;
@@ -118,6 +128,14 @@ fn extract_clips(project: &Value) -> Result<(Vec<Clip>, f64, bool, (u32, u32), f
         let item = items_by_id.get(id).ok_or_else(|| format!("Не найден клип {id}."))?;
         if item.get("assetId").and_then(Value::as_str) != Some(asset_id.as_str()) {
             return Err("Найден клип, использующий другой исходный медиафайл.".into());
+        }
+        let transform = item.get("transform")
+            .and_then(Value::as_object)
+            .ok_or_else(|| "В клипе отсутствуют параметры трансформации.".to_string())?;
+        if transform.len() != 1
+            || transform.get("strategy").and_then(Value::as_str) != Some("freehand")
+        {
+            return Err("В одном из клипов используются дополнительные настройки трансформации, которые пока не поддерживаются.".into());
         }
         let speed = number(item.get("speed"), "items.speed")?;
         if (speed - 1.0).abs() > 0.0001 {
