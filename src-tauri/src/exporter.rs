@@ -73,7 +73,7 @@ fn read_project(path: &str) -> Result<Value, String> {
     Ok(project)
 }
 
-fn extract_clips(project: &Value) -> Result<(Vec<Clip>, f64, bool, (u32, u32), f64), String> {
+fn extract_clips(project: &Value) -> Result<(Vec<Clip>, f64, bool, (u32, u32), f64, Option<u64>), String> {
     for key in ["entities", "groups"] {
         let has_entries = project.get(key)
             .and_then(Value::as_object)
@@ -98,6 +98,7 @@ fn extract_clips(project: &Value) -> Result<(Vec<Clip>, f64, bool, (u32, u32), f
     let metadata = asset.get("metadata")
         .ok_or_else(|| "В проекте отсутствуют метаданные исходного видео.".to_string())?;
     let media_duration = number(metadata.get("duration"), "assets.metadata.duration")?;
+    let expected_source_size = metadata.get("size").and_then(Value::as_u64);
     let streams = metadata.pointer("/raw/streams").and_then(Value::as_array);
     let has_audio = streams.map(|streams| streams.iter().any(|stream| {
         stream.get("codec_type").and_then(Value::as_str) == Some("audio")
@@ -183,7 +184,7 @@ fn extract_clips(project: &Value) -> Result<(Vec<Clip>, f64, bool, (u32, u32), f
         .and_then(Value::as_str)
         .unwrap_or("9:16");
     let dimensions = output_dimensions(aspect_ratio)?;
-    Ok((clips, expected_timeline, has_audio, dimensions, media_duration))
+    Ok((clips, expected_timeline, has_audio, dimensions, media_duration, expected_source_size))
 }
 
 fn emit_progress(app: &AppHandle, progress: u8, processed: f64, total: f64, status: &str) {
@@ -222,7 +223,18 @@ pub fn export_project(
     }
 
     let project = read_project(&project_path)?;
-    let (clips, total_duration, has_audio, (width, height), expected_source_duration) = extract_clips(&project)?;
+    let (clips, total_duration, has_audio, (width, height), expected_source_duration, expected_source_size) = extract_clips(&project)?;
+    if let Some(expected_size) = expected_source_size {
+        let actual_size = fs::metadata(input)
+            .map_err(|error| format!("Не удалось прочитать размер исходного видео: {error}"))?
+            .len();
+        if actual_size != expected_size {
+            return Err(format!(
+                "Размер выбранного видео не совпадает с исходником проекта: ожидается {} байт, выбрано {} байт. Проверь, что выбрал оригинальный файл.",
+                expected_size, actual_size
+            ));
+        }
+    }
 
     let version = Command::new("ffmpeg")
         .arg("-version")
