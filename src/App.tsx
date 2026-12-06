@@ -9,7 +9,6 @@ import {
 
 export default function App() {
   const [project, setProject] = useState<ClipchampProject | null>(null);
-  const [projectFileName, setProjectFileName] = useState("");
   const [videoFile, setVideoFile] = useState<File | null>(null);
   const [videoUrl, setVideoUrl] = useState("");
   const [selectedItem, setSelectedItem] = useState<ClipchampItem | null>(null);
@@ -49,7 +48,6 @@ export default function App() {
     try {
       const parsed = await parseClipchampProject(file);
       setProject(parsed);
-      setProjectFileName(file.name);
       setSelectedItem(parsed.tracks.flatMap((track) => track.items)[0] ?? null);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Не удалось открыть проект.");
@@ -203,7 +201,7 @@ export default function App() {
                     <span key={index} style={{ left: `${index * 600 * 0.24}px` }}>{formatTime(index * 600)}</span>
                   ))}
                 </div>
-                {project.tracks.map((track, trackIndex) => (
+                {project.tracks.map((track) => (
                   <div className="track-row" key={track.id}>
                     <div className="track-label">
                       <b>{track.type === "video" ? "Видео" : track.type}</b>
