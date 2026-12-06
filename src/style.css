@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
-
 :root {
   font-family: "DM Sans", Inter, ui-sans-serif, system-ui, sans-serif;
   color: #f3f4f8;
@@ -21,7 +19,7 @@ button, input { font: inherit; }
 button:focus-visible, label:focus-within { outline: 2px solid var(--accent); outline-offset: 3px; }
 .app-shell { min-height: 100vh; background: radial-gradient(ellipse at 70% -20%, #28203f 0, transparent 38%), var(--bg); }
 .topbar { height: 66px; padding: 0 28px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); background: rgba(16,17,22,.86); }
-.brand { display: flex; gap: 11px; align-items: center; color: #f4f1ff; text-decoration: none; font-family: Manrope, sans-serif; font-weight: 600; letter-spacing: -.3px; }
+.brand { display: flex; gap: 11px; align-items: center; color: #f4f1ff; text-decoration: none; font-family: inherit; font-weight: 600; letter-spacing: -.3px; }
 .brand b { color: #a99aef; font-weight: 700; }
 .brand-mark { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 9px; color: #171321; background: linear-gradient(135deg,#d9c8ff,#8e72ef); font-weight: 900; }
 .topbar-right { display: flex; align-items: center; gap: 20px; color: var(--muted); font-size: 12px; }
@@ -31,7 +29,7 @@ button:focus-visible, label:focus-within { outline: 2px solid var(--accent); out
 .workspace { display: grid; grid-template-columns: 300px minmax(0,1fr); min-height: calc(100vh - 66px); }
 .sidebar { position: relative; display: flex; flex-direction: column; padding: 28px 20px 20px; border-right: 1px solid var(--line); background: rgba(22,24,31,.82); }
 .section-label { display: block; color: #85899a; font-size: 10px; font-weight: 700; letter-spacing: 1.4px; }
-.sidebar h1 { margin: 12px 0 8px; font: 700 21px/1.25 Manrope, sans-serif; letter-spacing: -.7px; }
+.sidebar h1 { margin: 12px 0 8px; font: 700 21px/1.25 system-ui, sans-serif; letter-spacing: -.7px; }
 .muted { margin: 0 0 24px; color: var(--muted); font-size: 12px; line-height: 1.6; }
 .file-drop { min-height: 112px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; margin-bottom: 12px; border: 1px dashed #66558f; border-radius: 12px; background: linear-gradient(145deg,rgba(124,92,231,.12),rgba(124,92,231,.035)); cursor: pointer; transition: .2s ease; text-align: center; padding: 12px; }
 .file-drop:hover { border-color: #b19aff; background: rgba(124,92,231,.16); }
