@@ -73,7 +73,7 @@ fn read_project(path: &str) -> Result<Value, String> {
     Ok(project)
 }
 
-fn extract_clips(project: &Value) -> Result<(Vec<Clip>, f64, bool, (u32, u32)), String> {
+fn extract_clips(project: &Value) -> Result<(Vec<Clip>, f64, bool, (u32, u32), f64), String> {
     let assets = project.pointer("/assets/byId")
         .and_then(Value::as_object)
         .ok_or_else(|| "В проекте не найдены исходные медиафайлы.".to_string())?;
@@ -165,7 +165,7 @@ fn extract_clips(project: &Value) -> Result<(Vec<Clip>, f64, bool, (u32, u32)), 
         .and_then(Value::as_str)
         .unwrap_or("9:16");
     let dimensions = output_dimensions(aspect_ratio)?;
-    Ok((clips, expected_timeline, has_audio, dimensions))
+    Ok((clips, expected_timeline, has_audio, dimensions, media_duration))
 }
 
 fn emit_progress(app: &AppHandle, progress: u8, processed: f64, total: f64, status: &str) {
@@ -204,7 +204,7 @@ pub fn export_project(
     }
 
     let project = read_project(&project_path)?;
-    let (clips, total_duration, has_audio, (width, height)) = extract_clips(&project)?;
+    let (clips, total_duration, has_audio, (width, height), expected_source_duration) = extract_clips(&project)?;
 
     let version = Command::new("ffmpeg")
         .arg("-version")
@@ -214,6 +214,29 @@ pub fn export_project(
         .map_err(|_| "FFmpeg не найден. Установи FFmpeg для Windows и добавь папку с ffmpeg.exe в системный PATH.".to_string())?;
     if !version.success() {
         return Err("Не удалось запустить FFmpeg. Проверь его установку.".into());
+    }
+
+    let probe = Command::new("ffprobe")
+        .args([
+            "-v", "error",
+            "-show_entries", "format=duration",
+            "-of", "default=noprint_wrappers=1:nokey=1",
+        ])
+        .arg(&video_path)
+        .output()
+        .map_err(|_| "Не найден ffprobe. Установи полную сборку FFmpeg и добавь её папку в PATH.".to_string())?;
+    if !probe.status.success() {
+        return Err("Не удалось прочитать параметры выбранного видео. Проверь исходный файл.".into());
+    }
+    let probed_duration: f64 = String::from_utf8_lossy(&probe.stdout)
+        .trim()
+        .parse()
+        .map_err(|_| "Не удалось определить длительность выбранного видео.".to_string())?;
+    if (probed_duration - expected_source_duration).abs() > 2.0 {
+        return Err(format!(
+            "Похоже, выбрано не то исходное видео: в проекте ожидается примерно {:.1} секунды, а у выбранного файла {:.1} секунды.",
+            expected_source_duration, probed_duration
+        ));
     }
 
     let count = clips.len();
