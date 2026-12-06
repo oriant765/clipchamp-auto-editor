@@ -56,7 +56,7 @@ async function decodeProjectFile(file: File): Promise<string> {
   }
 
   try {
-    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate"));
+    const stream = file.stream().pipeThrough(new DecompressionStream("deflate"));
     return await new Response(stream).text();
   } catch {
     throw new Error("Не удалось распаковать файл. Убедись, что выбран исходный файл .clipchamp.");
