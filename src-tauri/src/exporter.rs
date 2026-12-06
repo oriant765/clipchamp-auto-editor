@@ -238,13 +238,26 @@ pub fn export_project(
 
     let version = Command::new("ffmpeg")
         .arg("-version")
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .status()
+        .output()
         .map_err(|_| "FFmpeg не найден. Установи FFmpeg для Windows и добавь папку с ffmpeg.exe в системный PATH.".to_string())?;
-    if !version.success() {
+    if !version.status.success() {
         return Err("Не удалось запустить FFmpeg. Проверь его установку.".into());
     }
+    let version_text = String::from_utf8_lossy(&version.stdout);
+    let ffmpeg_major = version_text
+        .lines()
+        .next()
+        .and_then(|line| line.split_whitespace().nth(2))
+        .and_then(|version| version.split('.').next())
+        .and_then(|major| major.parse::<u32>().ok())
+        .ok_or_else(|| "Не удалось определить версию FFmpeg.".to_string())?;
+    // FFmpeg 7+ uses -/filter_complex to read a filter graph from a file.
+    // The old -filter_complex_script option was removed in FFmpeg 9.
+    let filter_complex_option = if ffmpeg_major >= 7 {
+        "-/filter_complex"
+    } else {
+        "-filter_complex_script"
+    };
 
     let probe = Command::new("ffprobe")
         .args([
@@ -346,7 +359,7 @@ pub fn export_project(
         .arg("-y")
         .arg("-i").arg(&video_path)
         .arg("-filter_complex_threads").arg("1")
-        .arg("-filter_complex_script").arg(&filter_path)
+        .arg(filter_complex_option).arg(&filter_path)
         .arg("-map").arg("[vout]");
     if has_audio {
         command.arg("-map").arg("[aout]");
