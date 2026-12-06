@@ -148,9 +148,9 @@ export function formatTime(seconds: number): string {
   const minutes = Math.floor((safe % 3600) / 60);
   const secs = safe % 60;
   if (hours > 0) {
-    return \`${hours}:${String(minutes).padStart(2, "0")}:${String(secs).padStart(2, "0")}\`;
+    return `${hours}:${String(minutes).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
   }
-  return \`${minutes}:${String(secs).padStart(2, "0")}\`;
+  return `${minutes}:${String(secs).padStart(2, "0")}`;
 }
 
 export function formatBytes(bytes?: number): string {
@@ -162,5 +162,5 @@ export function formatBytes(bytes?: number): string {
     value /= 1024;
     unit++;
   }
-  return \`${value.toFixed(unit >= 3 ? 2 : 1)} ${units[unit]}\`;
+  return `${value.toFixed(unit >= 3 ? 2 : 1)} ${units[unit]}`;
 }
