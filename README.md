@@ -1,0 +1,1 @@
+# clipchamp-auto-editor
