@@ -1,10 +1,13 @@
-name: Build
+name: Build and publish
 
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
+
+permissions:
+  contents: read
 
 jobs:
   web:
@@ -20,6 +23,26 @@ jobs:
         run: npm install
       - name: Build web app
         run: npm run build
+      - name: Upload GitHub Pages artifact
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy-pages:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: web
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
 
   windows-desktop:
     runs-on: windows-latest
@@ -34,5 +57,14 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
       - name: Install dependencies
         run: npm install
-      - name: Build Tauri application
-        run: npm run tauri:build -- --no-bundle
+      - name: Build Tauri installers
+        run: npm run tauri:build
+      - name: Upload Windows installers
+        uses: actions/upload-artifact@v4
+        with:
+          name: clipchamp-auto-editor-windows
+          path: |
+            src-tauri/target/release/bundle/nsis/*.exe
+            src-tauri/target/release/bundle/msi/*.msi
+          if-no-files-found: error
+          retention-days: 14
