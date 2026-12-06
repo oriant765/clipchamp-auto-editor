@@ -189,6 +189,7 @@ export default function App() {
         unlisten();
       }
     } catch (reason) {
+      setExportProgress(null);
       setError(reason instanceof Error ? reason.message : String(reason));
     } finally {
       setIsExporting(false);
@@ -375,7 +376,9 @@ export default function App() {
                 <span className={project && hasVideo ? "status-ready" : "status-waiting"} />
                 {isExporting && exportProgress
                   ? exportProgress.status + " · " + exportProgress.progress + "%"
-                  : project && hasVideo
+                  : exportProgress?.progress === 100
+                    ? "Экспорт завершён"
+                    : project && hasVideo
                     ? (isDesktop ? "Файлы готовы к локальному экспорту" : "Файлы выбраны; экспортируй в Windows-приложении")
                     : isDesktop
                       ? "Ожидание файлов"
