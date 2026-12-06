@@ -45,7 +45,7 @@ npm run dev
 
 Нужны Node.js 20+, Rust и системные компоненты Tauri для Windows.
 
-Установи FFmpeg и добавь папку с ffmpeg.exe в системный PATH. Проверить установку можно командой:
+Установи полную сборку FFmpeg (в ней должны быть ffmpeg.exe и ffprobe.exe) и добавь её папку в системный PATH. Проверить установку можно командой:
 
 ```powershell
 ffmpeg -version
