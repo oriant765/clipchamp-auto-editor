@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.vite/
+*.log
+.DS_Store
+.env
+.env.*
+!.env.example
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.aac
+*.wav
