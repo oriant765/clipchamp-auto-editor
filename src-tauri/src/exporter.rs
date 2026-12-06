@@ -355,9 +355,13 @@ pub fn export_project(
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
 
-    let spawn_result = command.spawn();
-    let _ = fs::remove_file(&filter_path);
-    let mut child = spawn_result.map_err(|error| format!("Не удалось запустить FFmpeg: {error}"))?;
+    let mut child = match command.spawn() {
+        Ok(child) => child,
+        Err(error) => {
+            let _ = fs::remove_file(&filter_path);
+            return Err(format!("Не удалось запустить FFmpeg: {error}"));
+        }
+    };
 
     let stderr = child.stderr.take();
     let stderr_reader = thread::spawn(move || {
@@ -386,6 +390,7 @@ pub fn export_project(
     }
 
     let status = child.wait().map_err(|error| format!("Не удалось дождаться завершения FFmpeg: {error}"))?;
+    let _ = fs::remove_file(&filter_path);
     let stderr_text = stderr_reader.join().unwrap_or_default();
     if !status.success() {
         let _ = fs::remove_file(&output_path);
