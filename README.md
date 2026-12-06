@@ -21,7 +21,13 @@ npm install
 npm run dev
 ```
 
-Для production-сборки:
+Для запуска оболочки Windows (после установки Rust и системных компонентов Tauri):
+
+\`\`\`bash
+npm run tauri:dev
+\`\`\`
+
+Для production-сборки браузерной версии:
 
 ```bash
 npm run build
@@ -33,7 +39,8 @@ npm run preview
 - React + TypeScript + Vite — общий интерфейс.
 - `src/lib/clipchamp.ts` — декодирование и разбор проекта.
 - Browser File API — локальный доступ к исходному видео.
-- Следующий этап: модуль рендеринга на FFmpeg/WebCodecs для браузера и FFmpeg через Tauri для Windows.
+- Tauri 2 — начальная оболочка Windows-приложения уже добавлена в `src-tauri/`.
+- Следующий этап: подключить локальный FFmpeg и реализовать рендеринг в браузере и Windows-приложении.
 
 ## Проверенный образец проекта
 
